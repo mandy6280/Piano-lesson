@@ -188,6 +188,15 @@ select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.o
 .prog i{display:block;height:100%;border-radius:999px;background:#6B3FA0;min-width:2px}
 .prow{display:flex;align-items:center;gap:10px;margin:2px 0 10px}
 .prow .pc{font-size:13px;font-weight:700;width:46px;text-align:right;font-variant-numeric:tabular-nums}
+
+/* 簽到對話框 */
+.signhd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:4px}
+.signhd b{font-size:17px;font-weight:700}
+.signhd span{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.btn.purple{background:#6B3FA0;color:#fff}
+.cal .c.mk{background:#D9822B;color:#fff;font-weight:700}
+.cal .c.mk .ck{position:absolute;top:3px;left:5px;font-size:10px;line-height:1;font-weight:700}
+.cal .c.ab{background:#F4CFC7;color:#9A4433}
 </style>
 </head>
 <body>
@@ -197,7 +206,7 @@ select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.o
 <div id="toast"></div>
 <script>
 /* ============ 資料層 ============ */
-var APP_VER='v1';
+var APP_VER='v2';
 var KEY='piano_ledger_v1';
 var DEF={students:[],packages:[],payments:[],lessons:[],settings:{threshold:2,cur:'$'}};
 var db=null;
@@ -221,6 +230,7 @@ function wdOf(d){var x=new Date(d+'T00:00:00');return '日一二三四五六'[x.
 
 var STATUS=[
  {k:'attended',label:'出席',cls:'p-green',deduct:true,hint:'正常上課，扣 1 堂'},
+ {k:'makeup',label:'補課',cls:'p-amber',deduct:true,hint:'補回之前請假的堂，扣 1 堂'},
  {k:'rescheduled',label:'請假·改期',cls:'p-blue',deduct:false,hint:'已約到新時間補上，不扣堂'},
  {k:'postponed',label:'請假·順延',cls:'p-gray',deduct:false,hint:'約不到新時間，順延，不扣堂'},
  {k:'late',label:'臨時取消',cls:'p-amber',deduct:false,hint:'臨時取消。連續 2 次或以上可考慮扣堂'},
@@ -409,8 +419,8 @@ function quickAttend(sid){
   toast('已記出席 · 剩 '+c.balance+' 堂');
 }
 function delLesson(id){
-  if(!confirm('刪除這筆今日紀錄？'))return;
-  db.lessons=db.lessons.filter(function(x){return x.id!==id});save();render(false);toast('已刪除');
+  if(!confirm('確定刪除這筆簽到紀錄？'))return;
+  db.lessons=db.lessons.filter(function(x){return x.id!==id});save();closeSheet();render(false);toast('已刪除');
 }
 
 /* ---- 學生列表 ---- */
@@ -504,6 +514,56 @@ function viewStudent(){
   return html;
 }
 
+/* ---- 簽到對話框 ---- */
+var SIGN_TYPES=[['normal','正常','正常上堂，扣 1 堂'],['makeup','補課','補回之前請假的堂，扣 1 堂'],['absent','未上','未上堂，不扣堂，計入「未上課時」']];
+function openSignSheet(sid,ds){
+  var s=db.students.filter(function(x){return x.id===sid})[0];if(!s)return;
+  var recs=db.lessons.filter(function(l){return l.sid===sid&&l.date===ds}).sort(byDateDesc);
+  var rec=recs[0]||null;
+  var cur=rec?(rec.status==='makeup'?'makeup':(rec.deduct?'normal':'absent')):'normal';
+  var h='<div class="signhd"><b>「'+esc(s.name)+'」</b><span>'+ds+' 星期'+wdOf(ds)+'</span></div>';
+  h+='<div class="sub">'+(rec?'已簽到：'+stOf(rec.status).label+' · '+(rec.deduct?'扣 1 堂':'不扣堂')+(rec.time?' · '+esc(rec.time):''):'是否確定簽到？')+'</div>';
+  if(recs.length>1)h+='<div class="hint" style="margin-top:4px">當日有 '+recs.length+' 筆紀錄，這裡只顯示最新一筆。</div>';
+  h+='<div class="chips" id="sg_type" style="margin-top:14px">'
+   +SIGN_TYPES.map(function(t){return '<button type="button" class="chip'+(t[0]===cur?' on':'')+'" data-k="'+t[0]+'" onclick="pickSign(this)">'+t[1]+'</button>'}).join('')+'</div>';
+  h+='<div class="hint" id="sg_hint"></div>';
+  h+='<label class="f">備註（選填）</label><input id="sg_note" value="'+(rec?esc(rec.note||''):'')+'" placeholder="例如：改期補上、家長請假">';
+  if(rec){
+    h+='<div class="sheet-actions"><button class="btn purple" onclick="saveSign(\''+sid+'\',\''+ds+'\',\''+rec.id+'\')">修改</button><button class="btn danger" onclick="delLesson(\''+rec.id+'\')">刪除</button></div>';
+  }else{
+    h+='<div class="sheet-actions"><button class="btn" onclick="closeSheet()">取消</button><button class="btn primary" onclick="saveSign(\''+sid+'\',\''+ds+'\')">確定簽到</button></div>';
+  }
+  sheet(h);
+  signHint();
+}
+function pickSign(el){
+  Array.prototype.forEach.call(el.parentNode.querySelectorAll('.chip'),function(c){c.classList.remove('on')});
+  el.classList.add('on');
+  signHint();
+}
+function signHint(){
+  var on=document.querySelector('#sg_type .chip.on');if(!on)return;
+  var t=SIGN_TYPES.filter(function(x){return x[0]===on.dataset.k})[0];
+  document.getElementById('sg_hint').textContent=t?t[2]:'';
+}
+function saveSign(sid,ds,recId){
+  var on=document.querySelector('#sg_type .chip.on');if(!on)return;
+  var k=on.dataset.k;
+  var map={normal:{status:'attended',deduct:true},makeup:{status:'makeup',deduct:true},absent:{status:'postponed',deduct:false}};
+  var m=map[k],note=document.getElementById('sg_note').value.trim();
+  if(recId){
+    var r=db.lessons.filter(function(l){return l.id===recId})[0];
+    if(r){r.status=m.status;r.deduct=m.deduct;r.note=note}
+    save();closeSheet();render(false);toast('已修改');
+  }else{
+    var s=db.students.filter(function(x){return x.id===sid})[0]||{};
+    db.lessons.push({id:uid(),sid:sid,date:ds,time:s.time||'',status:m.status,deduct:m.deduct,note:note});
+    save();closeSheet();render(false);
+    var c=calc(sid);
+    toast(k==='absent'?'已記錄：未上，不扣堂':'已簽到 · 剩 '+c.balance+' 堂');
+  }
+}
+
 /* ---- 日曆 ---- */
 function calMove(n){
   var ym=state.calYM||today().slice(0,7);
@@ -511,7 +571,7 @@ function calMove(n){
   if(m<1){m=12;y--}if(m>12){m=1;y++}
   state.calYM=y+'-'+pad(m);state.calDay=null;render(false);
 }
-function pickDay(ds){state.calDay=(state.calDay===ds?null:ds);render(false)}
+function pickDay(ds){state.calDay=ds;render(false);openSignSheet(state.sid,ds)}
 function calendarHTML(s,c,ls){
   var ym=state.calYM||today().slice(0,7);
   var y=+ym.slice(0,4),m=+ym.slice(5,7);
@@ -527,14 +587,15 @@ function calendarHTML(s,c,ls){
   for(var i=0;i<lead;i++)h+='<div class="c blank"></div>';
   for(var d=1;d<=dim;d++){
     var ds=ym+'-'+pad(d),recs=byDay[d]||[];
-    var att=recs.some(function(l){return l.deduct});
-    var leave=recs.length>0&&!att;
-    var cls='c'+(att?' att':'')+(leave?' leave':'')+(ds===t?' today':'')+(state.calDay===ds?' sel':'');
-    h+='<div class="'+cls+'" onclick="pickDay(\''+ds+'\')">'+(att?'<span class="ck">✓</span>':'')+d+'</div>';
+    var att=recs.some(function(l){return l.deduct&&l.status!=='makeup'});
+    var mk=recs.some(function(l){return l.status==='makeup'});
+    var ab=recs.length>0&&!att&&!mk;
+    var cls='c'+(att?' att':(mk?' mk':(ab?' ab':'')))+(ds===t?' today':'')+(state.calDay===ds?' sel':'');
+    h+='<div class="'+cls+'" onclick="pickDay(\''+ds+'\')">'+((att||mk)?'<span class="ck">✓</span>':'')+d+'</div>';
   }
   var tail=(lead+dim)%7;if(tail)for(var k=tail;k<7;k++)h+='<div class="c blank"></div>';
   h+='</div>';
-  h+='<div class="legend"><span><i style="background:#6B3FA0"></i>已上課</span><span><i style="background:#F8E8C8"></i>請假／取消</span><span><i style="background:#2B2620"></i>今天</span></div>';
+  h+='<div class="legend"><span><i style="background:#6B3FA0"></i>正常</span><span><i style="background:#D9822B"></i>補課</span><span><i style="background:#F4CFC7"></i>未上</span><span><i style="background:#2B2620"></i>今天</span></div>';
   if(state.calDay&&state.calDay.slice(0,7)===ym){
     var dr=byDay[+state.calDay.slice(8,10)]||[];
     h+='<div class="daybox"><b>'+(+state.calDay.slice(5,7))+'月'+(+state.calDay.slice(8,10))+'日 星期'+wdOf(state.calDay)+'</b>';
@@ -545,18 +606,20 @@ function calendarHTML(s,c,ls){
     });
     h+='</div>';
   }else{
-    h+='<div class="hint">點一下日期，可以看當日紀錄</div>';
+    h+='<div class="hint">點一下日期即可簽到、修改或刪除</div>';
   }
   /* 上課進度 */
-  var ymAtt=monthLs.filter(function(l){return l.deduct}).length;
-  var ymLeave=monthLs.filter(function(l){return l.status==='rescheduled'||l.status==='postponed'||l.status==='teacher'}).length;
-  var ymLate=monthLs.filter(function(l){return l.status==='late'}).length;
+  var ymAtt=monthLs.filter(function(l){return l.deduct&&l.status!=='makeup'}).length;
+  var ymMk=monthLs.filter(function(l){return l.status==='makeup'}).length;
+  var ymAbs=monthLs.filter(function(l){return !l.deduct}).length;
   h+='<div class="sec" style="margin:18px 0 4px"><h2>上課進度 · '+(+ym.slice(5,7))+'月</h2></div>';
-  h+='<div class="pstats">已上課時：<b>'+ymAtt+'</b> 節<br>請假順延：<b>'+ymLeave+'</b> 次<br>臨時取消：<b>'+ymLate+'</b> 次</div>';
+  h+='<div class="pstats">已上課時：<b>'+ymAtt+'</b> 節<br>補上課時：<b>'+ymMk+'</b> 節<br>未上課時：<b>'+ymAbs+'</b> 節</div>';
   var pct=c.purchased>0?Math.max(0,Math.min(100,Math.round(c.consumed/c.purchased*100))):0;
   h+='<div class="sec" style="margin:18px 0 6px"><h2>上課進度 · 全部</h2></div>';
   h+='<div class="prow"><div class="prog"><i style="width:'+pct+'%"></i></div><div class="pc">'+pct+'%</div></div>';
-  h+='<div class="pstats">總共課時：<b>'+c.purchased+'</b> 節<br>已上課時：<b>'+c.consumed+'</b> 節<br>剩餘堂數：<b>'+c.balance+'</b> 節</div>';
+  var allMk=ls.filter(function(l){return l.status==='makeup'}).length;
+  var allAbs=ls.filter(function(l){return !l.deduct}).length;
+  h+='<div class="pstats">總共課時：<b>'+c.purchased+'</b> 節<br>已上課時：<b>'+(c.consumed-allMk)+'</b> 節<br>補上課時：<b>'+allMk+'</b> 節<br>未上課時：<b>'+allAbs+'</b> 節<br>剩餘堂數：<b>'+c.balance+'</b> 節</div>';
   h+='</div>';
   return h;
 }
@@ -596,6 +659,7 @@ function viewSettings(){
    +'<div class="hint">示範資料會覆蓋現有資料，僅供試用。</div></div>';
 
   html+='<div class="sec"><h2>怎樣記帳</h2></div><div class="card"><div class="hint" style="margin:0">'
+   +'<b>日曆簽到</b>：在學生頁日曆點日期 → 選「正常／補課／未上」→ 確定簽到；再點同一日可修改或刪除。正常與補課都扣 1 堂，未上不扣堂。<br><br>'
    +'<b>首頁兩個數字</b>：本月收款（現金制）＝這個月實際收到的錢，包含預收；本月已實現收入＝這個月真正上了的堂數 × 對應課時包的平均單價，收了錢但未上課不計。<br><br>'
    +'<b>學生類別</b>：私人／琴行／已上完。已上完的學生不再出現在「今日課程」和續費提醒，但未清的欠費仍會顯示。<br><br>'
    +'<b>買課時包</b>：家長買 8 堂 → 記一個課時包（8 堂、金額），已收金額可填實際收到的錢，未收部分自動變欠費。<br><br>'
@@ -853,6 +917,7 @@ function loadDemo(){
   var p1=uid();d.packages.push({id:p1,sid:s1,date:dOff(-42),lessons:8,amount:2560,note:''});
   d.payments.push({id:uid(),sid:s1,date:dOff(-42),amount:2560,method:'轉數快',note:'',pkg:p1});
   [-40,-33,-26,-19,-12,-9].forEach(function(n){d.lessons.push({id:uid(),sid:s1,date:dOff(n),time:'10:00',status:'attended',deduct:true,note:''})});
+  d.lessons.push({id:uid(),sid:s1,date:dOff(-8),time:'10:00',status:'makeup',deduct:true,note:'補回 11 月請假的堂'});
   d.lessons.push({id:uid(),sid:s1,date:dOff(-5),time:'10:00',status:'late',deduct:false,note:'臨時取消，未及改期'});
   d.lessons.push({id:uid(),sid:s1,date:dOff(-1),time:'10:00',status:'late',deduct:false,note:'家長臨時有事'});
 
