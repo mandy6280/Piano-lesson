@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="琴室記課">
+<meta name="theme-color" content="#F7F2E9">
+<title>琴室記課</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#F7F2E9;--card:#fff;--ink:#2A241E;--muted:#8C8175;--line:#EDE5D8;
+  --accent:#8B5E3C;--dark:#2B2620;
+  --green:#3F7A57;--green-bg:#E7F1EA;--amber:#A87422;--amber-bg:#FBF0DA;--red:#B04E3C;--red-bg:#FBEAE6;
+  --blue:#42678B;--blue-bg:#E7EFF6;--violet:#6F5A93;--violet-bg:#EFEAF7;--gray:#7D766C;--gray-bg:#EFEBE4;
+}
+html,body{margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang HK","PingFang TC","Hiragino Sans CNS","Microsoft JhengHei",sans-serif;
+  background:var(--bg);color:var(--ink);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased;
+  padding-bottom:104px;overflow-x:hidden;
+}
+.app{max-width:560px;margin:0 auto;padding:16px 16px 0}
+h1,h2,h3{margin:0}
+button{font-family:inherit}
+
+/* header */
+.hd{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin:8px 0 16px}
+.hd .eyebrow{font-size:12px;letter-spacing:.06em;color:var(--muted)}
+.hd h1{margin-top:2px;font-size:24px;font-weight:700;letter-spacing:-.01em;line-height:1.25}
+.hd .side{flex:none}
+
+/* cards */
+.card{background:var(--card);border-radius:18px;padding:14px 16px;border:1px solid rgba(60,40,20,.05);box-shadow:0 8px 20px -16px rgba(70,45,20,.35)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat .k{font-size:12px;color:var(--muted)}
+.stat .v{font-size:22px;font-weight:700;margin-top:3px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.stat .s{font-size:11.5px;color:var(--muted);margin-top:1px}
+.stat.warn .v{color:var(--red)}
+
+.sec{display:flex;justify-content:space-between;align-items:center;margin:22px 0 10px}
+.sec h2{font-size:15px;font-weight:700}
+.sec .link{font-size:13px;color:var(--accent);background:none;border:0;padding:0;cursor:pointer}
+
+/* buttons */
+.btn{border:0;border-radius:14px;padding:13px 16px;font-size:15px;font-weight:600;cursor:pointer;background:#EFE8DC;color:var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn.primary{background:var(--dark);color:#fff}
+.btn.line{background:#fff;border:1px solid var(--line)}
+.btn.danger{background:var(--red-bg);color:var(--red)}
+.btn.sm{padding:8px 12px;font-size:13px;border-radius:11px}
+.btn:active{transform:scale(.985)}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.quick .btn{padding:17px 12px;font-size:16px}
+.quick3{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:9px;margin-top:14px}
+.quick3 .btn{padding:13px 6px;font-size:14px;border-radius:13px}
+.stack{display:grid;gap:10px;margin-top:12px}
+
+/* pills */
+.pill{display:inline-flex;align-items:center;font-size:11.5px;padding:3px 9px;border-radius:999px;font-weight:600;white-space:nowrap;line-height:1.5}
+.p-green{background:var(--green-bg);color:var(--green)}
+.p-amber{background:var(--amber-bg);color:var(--amber)}
+.p-red{background:var(--red-bg);color:var(--red)}
+.p-blue{background:var(--blue-bg);color:var(--blue)}
+.p-violet{background:var(--violet-bg);color:var(--violet)}
+.p-gray{background:var(--gray-bg);color:var(--gray)}
+
+/* student cards */
+.stu{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:16px;padding:12px 14px;margin-bottom:10px;border:1px solid rgba(60,40,20,.05);box-shadow:0 8px 20px -18px rgba(70,45,20,.35);cursor:pointer}
+.stu:active{background:#FDFBF7}
+.av{width:42px;height:42px;border-radius:50%;background:#F2E7D7;color:#7A5330;display:grid;place-items:center;font-weight:700;font-size:16px;flex:none}
+.stu .info{flex:1;min-width:0}
+.stu .nm{font-weight:600;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stu .sub{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stu .pills{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none}
+
+/* hero */
+.hero .hg{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hero .k{font-size:12px;color:var(--muted)}
+.hero .big{font-size:30px;font-weight:700;letter-spacing:-.02em;line-height:1.2;font-variant-numeric:tabular-nums}
+.hero .big.red{color:var(--red)}
+.hero .hr{height:1px;background:var(--line);margin:12px 0 10px}
+.meta{font-size:12.5px;color:var(--muted);line-height:1.6}
+
+/* alert rows */
+.alert{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.alert:last-child{border-bottom:0;padding-bottom:2px}
+.alert:first-child{padding-top:2px}
+.dot{width:8px;height:8px;border-radius:50%;flex:none}
+.d-red{background:var(--red)}.d-amber{background:#D2A046}.d-violet{background:var(--violet)}
+.alert .txt{flex:1;font-size:14px;line-height:1.4}
+.alert .go{color:var(--muted);font-size:18px;line-height:1}
+
+/* records */
+.rec{display:flex;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);align-items:flex-start}
+.rec:last-child{border-bottom:0}
+.rec .dt{width:50px;flex:none;font-size:12px;color:var(--muted);line-height:1.35;padding-top:2px}
+.rec .dt b{display:block;font-size:13.5px;color:var(--ink);font-weight:600}
+.rec .body{flex:1;min-width:0}
+.rec .t1{font-size:14px;font-weight:600;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.rec .t2{font-size:12px;color:var(--muted);margin-top:2px;word-break:break-word}
+.rec .amt{font-size:14px;font-weight:600;flex:none;font-variant-numeric:tabular-nums}
+.rec .amt.in{color:var(--green)}
+.x{background:none;border:0;color:#C4B9A9;font-size:12px;padding:4px 2px;cursor:pointer;flex:none}
+
+/* empty */
+.empty{text-align:center;padding:26px 10px;color:var(--muted);font-size:13.5px}
+.empty .big{font-size:15px;color:var(--ink);font-weight:600;margin-bottom:4px}
+
+/* inputs */
+label.f{display:block;font-size:12px;color:var(--muted);margin:14px 0 0;font-weight:600}
+input,select,textarea{width:100%;font:inherit;font-size:16px;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:#FBF8F3;color:var(--ink);margin-top:5px;outline:none;-webkit-appearance:none;appearance:none}
+input:focus,select:focus,textarea:focus{border-color:#C9A97F;background:#fff}
+select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%238C8175' stroke-width='1.6' stroke-linecap='round'/></svg>");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:7px}
+.chip{padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:13.5px;color:var(--ink);cursor:pointer}
+.chip.on{background:var(--dark);color:#fff;border-color:var(--dark)}
+.hint{font-size:12px;color:var(--muted);margin:8px 0 0;line-height:1.6}
+.check{display:flex;align-items:center;gap:9px;margin-top:14px;font-size:14.5px;font-weight:600}
+.check input{width:20px;height:20px;margin:0;flex:none;accent-color:var(--dark)}
+.sheet-actions{display:grid;grid-template-columns:1fr 1.6fr;gap:10px;margin-top:20px}
+
+/* bottom nav */
+.nav{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;padding:7px 8px calc(7px + env(safe-area-inset-bottom));z-index:50;max-width:560px;margin:0 auto}
+.nav button{flex:1;background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;font-size:11px;color:#A2978A;cursor:pointer}
+.nav button.on{color:var(--dark)}
+.nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+
+/* sheet */
+.sheet-bg{position:fixed;inset:0;background:rgba(32,22,12,.45);z-index:100;display:flex;align-items:flex-end;justify-content:center;opacity:0;transition:opacity .18s}
+.sheet-bg.on{opacity:1}
+.sheet{background:#fff;width:100%;max-width:560px;border-radius:24px 24px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));max-height:90vh;overflow-y:auto;transform:translateY(18px);transition:transform .22s ease}
+.sheet-bg.on .sheet{transform:none}
+.sheet h3{font-size:18px;font-weight:700;margin-bottom:2px}
+.sheet .sub{font-size:12.5px;color:var(--muted)}
+
+/* toast */
+#toast{position:fixed;left:50%;bottom:100px;transform:translate(-50%,8px);background:var(--dark);color:#fff;padding:10px 18px;border-radius:999px;font-size:13.5px;opacity:0;transition:.2s;pointer-events:none;z-index:200;max-width:86%;text-align:center;line-height:1.45}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+.back{display:inline-flex;align-items:center;gap:2px;background:none;border:0;color:var(--accent);font-size:14px;padding:4px 0;cursor:pointer;margin-bottom:2px}
+.search{margin-bottom:12px}
+.selrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.selrow select{margin-top:0;background-color:#fff}
+.banner{background:#FFF7E8;border:1px solid #F2DFBE;border-radius:14px;padding:11px 14px;font-size:12.5px;color:#7A5A22;line-height:1.6;margin-bottom:12px}
+
+/* 類別篩選 / 分組 */
+.fchips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 4px;margin-bottom:10px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.fchips::-webkit-scrollbar{display:none}
+.chip.sm{padding:7px 13px;font-size:12.5px;white-space:nowrap;flex:none}
+.ghead{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.04em;margin:16px 2px 8px}
+.ghead:first-child{margin-top:4px}
+
+/* 今日課程 */
+.trow{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.trow:last-child{border-bottom:0}
+.trow .tm{width:46px;flex:none;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.trow .nm2{font-weight:600;font-size:15px;line-height:1.35}
+.trow .sb{font-size:12px;color:var(--muted);margin-top:1px}
+.trow .act{flex:none;display:flex;align-items:center;gap:6px}
+.btn.xs{padding:8px 12px;font-size:13px;border-radius:10px}
+
+/* 日曆 */
+.seg{display:inline-flex;background:#EFE8DC;border-radius:999px;padding:3px;gap:2px}
+.seg button{border:0;background:none;padding:6px 14px;border-radius:999px;font-size:12.5px;color:var(--muted);cursor:pointer}
+.seg button.on{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.calhd{display:flex;align-items:center;justify-content:space-between;margin:2px 0 12px}
+.calhd .m{font-size:15.5px;font-weight:700}
+.calhd button{width:34px;height:34px;border-radius:50%;border:0;background:#F4EEE4;color:var(--ink);font-size:17px;line-height:1;cursor:pointer}
+.calwk{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:6px}
+.calwk span{text-align:center;font-size:11px;color:var(--muted)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.cal .c{aspect-ratio:1/1;border-radius:10px;display:flex;align-items:center;justify-content:center;position:relative;font-size:13.5px;background:#F1EBE1;color:#9A8F82;cursor:pointer;font-variant-numeric:tabular-nums;user-select:none}
+.cal .c.blank{background:transparent;cursor:default}
+.cal .c.att{background:#6B3FA0;color:#fff;font-weight:700}
+.cal .c.att .ck{position:absolute;top:3px;left:5px;font-size:10px;line-height:1;font-weight:700}
+.cal .c.leave{background:#F8E8C8;color:#8A6420}
+.cal .c.today{background:#2B2620;color:#fff;font-weight:700}
+.cal .c.att.today{background:#6B3FA0;box-shadow:inset 0 0 0 2px #fff}
+.cal .c.sel{outline:2px solid var(--ink);outline-offset:1px}
+.legend{display:flex;gap:14px;font-size:11px;color:var(--muted);margin-top:11px;flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.daybox{margin-top:12px;background:#FBF8F3;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.7}
+.pstats{font-size:13px;color:var(--muted);line-height:1.95}
+.pstats b{color:var(--ink);font-weight:700}
+.prog{flex:1;height:16px;border-radius:999px;background:#EFE8DC;padding:2px;overflow:hidden}
+.prog i{display:block;height:100%;border-radius:999px;background:#6B3FA0;min-width:2px}
+.prow{display:flex;align-items:center;gap:10px;margin:2px 0 10px}
+.prow .pc{font-size:13px;font-weight:700;width:46px;text-align:right;font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<nav class="nav" id="nav"></nav>
+<div id="sheet"></div>
+<div id="toast"></div>
+<script>
+/* ============ 資料層 ============ */
+var APP_VER='v1';
+var KEY='piano_ledger_v1';
+var DEF={students:[],packages:[],payments:[],lessons:[],settings:{threshold:2,cur:'$'}};
+var db=null;
+try{var raw=localStorage.getItem(KEY);if(raw)db=JSON.parse(raw);}catch(e){}
+if(!db||typeof db!=='object')db=JSON.parse(JSON.stringify(DEF));
+['students','packages','payments','lessons'].forEach(function(k){if(!Array.isArray(db[k]))db[k]=[]});
+db.settings=Object.assign({threshold:2,cur:'$'},db.settings||{});
+var state={view:'home',sid:null,q:'',rm:'all',rs:'all',sfilter:'all',calYM:null,calDay:null,calMode:'cal'};
+
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db));return true}catch(e){toast('儲存失敗：瀏覽器不允許本機儲存');return false}}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]})}
+function money(n){var v=Number(n||0);return (db.settings.cur||'$')+v.toLocaleString('en-US',{maximumFractionDigits:2})}
+function pad(n){return String(n).padStart(2,'0')}
+function fmtISO(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function today(){return fmtISO(new Date())}
+function dOff(n){var x=new Date();x.setDate(x.getDate()+n);return fmtISO(x)}
+function byDateDesc(a,b){return (b.date+(b.time||'')).localeCompare(a.date+(a.time||''))}
+function shortD(d){if(!d)return '';var p=d.split('-');return (+p[1])+'/'+(+p[2])}
+function wdOf(d){var x=new Date(d+'T00:00:00');return '日一二三四五六'[x.getDay()]}
+
+var STATUS=[
+ {k:'attended',label:'出席',cls:'p-green',deduct:true,hint:'正常上課，扣 1 堂'},
+ {k:'rescheduled',label:'請假·改期',cls:'p-blue',deduct:false,hint:'已約到新時間補上，不扣堂'},
+ {k:'postponed',label:'請假·順延',cls:'p-gray',deduct:false,hint:'約不到新時間，順延，不扣堂'},
+ {k:'late',label:'臨時取消',cls:'p-amber',deduct:false,hint:'臨時取消。連續 2 次或以上可考慮扣堂'},
+ {k:'teacher',label:'老師請假',cls:'p-violet',deduct:false,hint:'老師請假，不扣堂'}
+];
+function stOf(k){return STATUS.filter(function(s){return s.k===k})[0]||STATUS[0]}
+
+var CATS=[
+ {k:'private',label:'私人學生',short:'私人',cls:'p-blue'},
+ {k:'studio',label:'琴行學生',short:'琴行',cls:'p-violet'},
+ {k:'left',label:'已上完（已離開）',short:'已離開',cls:'p-gray'}
+];
+function catOf(k){return CATS.filter(function(c){return c.k===(k||'private')})[0]||CATS[0]}
+var WDS=['星期日','星期一','星期二','星期三','星期四','星期五','星期六'];
+
+/* 計算：堂數、金額 */
+function calc(sid){
+  var s=db.students.filter(function(x){return x.id===sid})[0]||{rate:0};
+  var pk=db.packages.filter(function(p){return p.sid===sid});
+  var py=db.payments.filter(function(p){return p.sid===sid});
+  var ls=db.lessons.filter(function(l){return l.sid===sid});
+  var purchased=pk.reduce(function(a,b){return a+(+b.lessons||0)},0);
+  var consumed=ls.filter(function(l){return l.deduct}).length;
+  var balance=purchased-consumed;
+  var charged=pk.reduce(function(a,b){return a+(+b.amount||0)},0);
+  var paid=py.reduce(function(a,b){return a+(+b.amount||0)},0);
+  var over=Math.max(0,-balance);
+  var overAmt=over*(+s.rate||0);
+  var debt=Math.max(0,charged-paid+overAmt);
+  var credit=Math.max(0,paid-charged-overAmt);
+  return {purchased:purchased,consumed:consumed,balance:balance,charged:charged,paid:paid,over:over,overAmt:overAmt,debt:debt,credit:credit};
+}
+function lateStreak(sid){
+  var ls=db.lessons.filter(function(l){return l.sid===sid}).sort(byDateDesc);
+  var n=0;
+  for(var i=0;i<ls.length;i++){if(ls[i].status==='late')n++;else break}
+  return n;
+}
+/* 每堂對應的實現收入：按課時包先後順序分配，超出課時包的部分用單價 */
+function revMap(){
+  var map={};
+  db.students.forEach(function(s){
+    var pk=db.packages.filter(function(p){return p.sid===s.id}).sort(function(a,b){return (a.date||'').localeCompare(b.date||'')});
+    var slots=[];
+    pk.forEach(function(p){
+      var n=+p.lessons||0,per=n>0?(+p.amount||0)/n:(+s.rate||0);
+      for(var i=0;i<n;i++)slots.push(per);
+    });
+    var ls=db.lessons.filter(function(l){return l.sid===s.id&&l.deduct}).sort(function(a,b){return (a.date+(a.time||'')).localeCompare(b.date+(b.time||''))});
+    ls.forEach(function(l,i){map[l.id]=i<slots.length?slots[i]:(+s.rate||0)});
+  });
+  return map;
+}
+function stuName(id){var s=db.students.filter(function(x){return x.id===id})[0];return s?s.name:'（已刪除）'}
+
+/* ============ 畫面 ============ */
+function render(top){
+  var app=document.getElementById('app');
+  if(state.view==='home')app.innerHTML=viewHome();
+  else if(state.view==='today')app.innerHTML=viewToday();
+  else if(state.view==='students')app.innerHTML=viewStudents();
+  else if(state.view==='student')app.innerHTML=viewStudent();
+  else if(state.view==='records')app.innerHTML=viewRecords();
+  else app.innerHTML=viewSettings();
+  renderNav();
+  if(top!==false){try{window.scrollTo(0,0)}catch(e){}}
+}
+function go(v,sid){if(v==='student'&&sid!==state.sid){state.calYM=null;state.calDay=null;state.calMode='cal'}state.view=v;if(sid!==undefined)state.sid=sid;render()}
+
+var NAV=[
+ {k:'home',label:'首頁',icon:'<path d="M3 10.8 12 3.5l9 7.3V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'},
+ {k:'today',label:'今日',icon:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8.5 15.5l2 2 4-4"/>'},
+ {k:'students',label:'學生',icon:'<circle cx="9" cy="8" r="3.2"/><path d="M2.5 20c0-3.3 2.9-5.5 6.5-5.5s6.5 2.2 6.5 5.5"/><path d="M16 5.2a3 3 0 0 1 0 5.6"/><path d="M18.2 14.8c1.9.7 3.3 2.4 3.3 5.2"/>'},
+ {k:'records',label:'紀錄',icon:'<path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/>'},
+ {k:'settings',label:'設定',icon:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'}
+];
+function renderNav(){
+  var cur=state.view==='student'?'students':state.view;
+  document.getElementById('nav').innerHTML=NAV.map(function(n){
+    return '<button class="'+(n.k===cur?'on':'')+'" onclick="go(\''+n.k+'\')"><svg viewBox="0 0 24 24">'+n.icon+'</svg>'+n.label+'</button>';
+  }).join('');
+}
+
+/* ---- 首頁 ---- */
+function viewHome(){
+  var t=today(),ym=t.slice(0,7),now=new Date();
+  var inc=0,incN=0,lc=0,real=0,rm=revMap();
+  db.payments.forEach(function(p){if((p.date||'').slice(0,7)===ym){inc+=(+p.amount||0);incN++}});
+  db.lessons.forEach(function(l){if((l.date||'').slice(0,7)===ym&&l.deduct){lc++;real+=(rm[l.id]||0)}});
+  var avg=lc?real/lc:0;
+  var debtTotal=0,debtN=0,lowN=0,overN=0,alerts=[];
+  db.students.forEach(function(s){
+    var c=calc(s.id),active=(s.cat||'private')!=='left';
+    if(c.debt>0){debtTotal+=c.debt;debtN++;alerts.push({d:'d-red',sid:s.id,txt:'<b>'+esc(s.name)+'</b> 尚欠 '+money(c.debt)+(active?'':'（已離開）'),p:'欠費'})}
+    if(!active)return;
+    if(c.balance<0){overN++;alerts.push({d:'d-red',sid:s.id,txt:'<b>'+esc(s.name)+'</b> 超堂 '+c.over+' 堂（約 '+money(c.overAmt)+'）',p:'超堂'})}
+    else if(c.balance<=db.settings.threshold){lowN++;alerts.push({d:'d-amber',sid:s.id,txt:'<b>'+esc(s.name)+'</b> '+(c.balance===0?'堂數已用完':'剩 '+c.balance+' 堂')+'，記得提醒續費',p:'堂數'})}
+    var st=lateStreak(s.id);
+    if(st>=2)alerts.push({d:'d-violet',sid:s.id,txt:'<b>'+esc(s.name)+'</b> 連續 '+st+' 次臨時取消，可考慮照計一堂',p:'請假'});
+  });
+  var recent=db.lessons.slice().sort(byDateDesc).slice(0,6);
+
+  var html='<div class="hd"><div><div class="eyebrow">'+now.getFullYear()+'年'+(now.getMonth()+1)+'月'+now.getDate()+'日 · 星期'+'日一二三四五六'[now.getDay()]+'</div><h1>今日琴室</h1></div></div>';
+  html+='<div class="grid2">'
+   +'<div class="card stat"><div class="k">本月收款（現金制）</div><div class="v">'+money(inc)+'</div><div class="s">'+incN+' 筆收款 · 收到即計</div></div>'
+   +'<div class="card stat"><div class="k">本月已實現收入</div><div class="v">'+money(Math.round(real*100)/100)+'</div><div class="s">已上 '+lc+' 堂'+(lc?' · 平均 '+money(Math.round(avg*100)/100)+' / 堂':'')+'</div></div>'
+   +'<div class="card stat'+(debtTotal>0?' warn':'')+'"><div class="k">待收欠費</div><div class="v">'+money(debtTotal)+'</div><div class="s">'+(debtN?debtN+' 位學生未清':'全部結清')+'</div></div>'
+   +'<div class="card stat'+(lowN+overN>0?' warn':'')+'"><div class="k">需要續費</div><div class="v">'+(lowN+overN)+'</div><div class="s">剩餘堂數不足</div></div>'
+   +'</div>';
+  html+='<div class="hint" style="margin:9px 3px 0">已實現收入 ＝ 本月實際已上的堂數 × 該課時包平均單價；預先收了但未上的學費不計。</div>';
+
+  if(db.students.length===0){
+    html+='<div class="card empty" style="margin-top:16px"><div class="big">還未有學生</div>先新增學生，或載入示範資料試用一下<div class="stack"><button class="btn primary" onclick="openStudentSheet()">新增學生</button><button class="btn line" onclick="loadDemo()">載入示範資料</button></div></div>';
+    return html;
+  }
+
+  html+='<div class="quick"><button class="btn primary" onclick="openLessonSheet()">記一堂</button><button class="btn line" onclick="openPaySheet()">收款</button></div>';
+
+  html+='<div class="sec"><h2>要跟進</h2></div>';
+  if(alerts.length===0){html+='<div class="card"><div class="hint" style="margin:0">沒有要跟進的事，全部學生堂數與帳目都正常。</div></div>';}
+  else{
+    html+='<div class="card" style="padding-top:6px;padding-bottom:6px">'+alerts.map(function(a){
+      return '<div class="alert" onclick="go(\'student\',\''+a.sid+'\')"><span class="dot '+a.d+'"></span><span class="txt">'+a.txt+'</span><span class="go">›</span></div>';
+    }).join('')+'</div>';
+  }
+
+  html+='<div class="sec"><h2>最近上課紀錄</h2><button class="link" onclick="go(\'records\')">全部</button></div>';
+  if(recent.length===0){html+='<div class="card"><div class="hint" style="margin:0">還沒有紀錄。按「記一堂」開始。</div></div>';}
+  else{html+='<div class="card" style="padding-top:4px;padding-bottom:4px">'+recent.map(lessonRow).join('')+'</div>';}
+  return html;
+}
+
+function lessonRow(l){
+  var st=stOf(l.status);
+  return '<div class="rec"><div class="dt"><b>'+shortD(l.date)+'</b>星期'+wdOf(l.date)+(l.time?' '+esc(l.time):'')+'</div>'
+   +'<div class="body"><div class="t1">'+esc(stuName(l.sid))+' <span class="pill '+st.cls+'">'+st.label+'</span>'+(l.deduct?' <span class="pill p-green">扣 1 堂</span>':'')+'</div>'
+   +(l.note?'<div class="t2">'+esc(l.note)+'</div>':'')+'</div></div>';
+}
+
+/* ---- 今日課程 ---- */
+function viewToday(){
+  var t=today(),wd=new Date().getDay(),now=new Date();
+  var todayLs=db.lessons.filter(function(l){return l.date===t});
+  var sched=db.students.filter(function(s){
+    return (s.cat||'private')!=='left'&&s.wd!==null&&s.wd!==undefined&&s.wd!==''&&+s.wd===wd;
+  });
+  sched.sort(function(a,b){return (a.time||'99:99').localeCompare(b.time||'99:99')});
+  var ids={};sched.forEach(function(s){ids[s.id]=1});
+  var others=todayLs.filter(function(l){return !ids[l.sid]});
+  var doneN=sched.filter(function(s){return todayLs.some(function(l){return l.sid===s.id})}).length;
+  var noWd=db.students.filter(function(s){return (s.cat||'private')!=='left'&&(s.wd===null||s.wd===undefined||s.wd==='')}).length;
+  var html='<div class="hd"><div><div class="eyebrow">'+now.getFullYear()+'年'+(now.getMonth()+1)+'月'+now.getDate()+'日 · 星期'+'日一二三四五六'[now.getDay()]+'</div><h1>今日課程</h1></div></div>';
+  html+='<div class="grid2"><div class="card stat"><div class="k">今日學生</div><div class="v">'+sched.length+'</div><div class="s">逢星期'+'日一二三四五六'[wd]+'上堂</div></div>'
+   +'<div class="card stat"><div class="k">已記堂數</div><div class="v">'+doneN+' / '+sched.length+'</div><div class="s">'+(others.length?'另有 '+others.length+' 筆其他紀錄':'按「出席」或「請假」記錄')+'</div></div></div>';
+  if(sched.length===0){
+    html+='<div class="card empty" style="margin-top:14px"><div class="big">今日沒有課</div>'+(noWd?'有 '+noWd+' 位學生未設定上堂星期，可到「學生」補上':'好好休息')+'</div>';
+  }else{
+    html+='<div class="card" style="padding-top:4px;padding-bottom:4px;margin-top:14px">'+sched.map(function(s){
+      var c=calc(s.id),recs=todayLs.filter(function(l){return l.sid===s.id});
+      var act;
+      if(recs.length){
+        act=recs.map(function(l){
+          var st=stOf(l.status);
+          return '<span class="pill '+st.cls+'">'+st.label+'</span><button class="x" onclick="delLesson(\''+l.id+'\')">刪除</button>';
+        }).join('');
+      }else{
+        act='<button class="btn xs primary" onclick="quickAttend(\''+s.id+'\')">出席</button><button class="btn xs line" onclick="openLessonSheet(\''+s.id+'\',\'rescheduled\')">請假</button>';
+      }
+      return '<div class="trow"><div class="tm">'+(s.time?esc(s.time):'—')+'</div>'
+       +'<div class="info" style="flex:1;min-width:0;cursor:pointer" onclick="go(\'student\',\''+s.id+'\')"><div class="nm2">'+esc(s.name)+'</div>'
+       +'<div class="sb">'+catOf(s.cat).short+' · '+(c.balance<0?'超堂 '+c.over+' 堂':'剩 '+c.balance+' 堂')+(c.debt>0?' · 欠 '+money(c.debt):'')+'</div></div>'
+       +'<div class="act">'+act+'</div></div>';
+    }).join('')+'</div>';
+  }
+  if(noWd&&sched.length>0)html+='<div class="hint" style="margin-top:10px">有 '+noWd+' 位學生未設定上堂星期，不會出現在這裡。可到「學生」逐位補上。</div>';
+  if(others.length){
+    html+='<div class="sec"><h2>今日其他紀錄</h2></div><div class="card" style="padding-top:4px;padding-bottom:4px">'+others.map(lessonRow).join('')+'</div>';
+  }
+  return html;
+}
+function quickAttend(sid){
+  var s=db.students.filter(function(x){return x.id===sid})[0]||{};
+  db.lessons.push({id:uid(),sid:sid,date:today(),time:s.time||'',status:'attended',deduct:true,note:''});
+  save();render(false);
+  var c=calc(sid);
+  toast('已記出席 · 剩 '+c.balance+' 堂');
+}
+function delLesson(id){
+  if(!confirm('刪除這筆今日紀錄？'))return;
+  db.lessons=db.lessons.filter(function(x){return x.id!==id});save();render(false);toast('已刪除');
+}
+
+/* ---- 學生列表 ---- */
+function stuFilter(){
+  var q=(state.q||'').trim().toLowerCase();
+  return db.students.filter(function(s){
+    if(state.sfilter!=='all'&&(s.cat||'private')!==state.sfilter)return false;
+    return !q||(s.name||'').toLowerCase().indexOf(q)>-1||(s.phone||'').indexOf(q)>-1;
+  });
+}
+function viewStudents(){
+  var counts={all:db.students.length,private:0,studio:0,left:0};
+  db.students.forEach(function(s){var k=s.cat||'private';counts[k]=(counts[k]||0)+1});
+  var html='<div class="hd"><div><div class="eyebrow">共 '+db.students.length+' 位</div><h1>學生</h1></div><div class="side"><button class="btn primary sm" onclick="openStudentSheet()">＋ 新增</button></div></div>';
+  html+='<div class="fchips">'
+   +'<button class="chip sm'+(state.sfilter==='all'?' on':'')+'" onclick="setFilter(\'all\')">全部 '+counts.all+'</button>'
+   +CATS.map(function(c){return '<button class="chip sm'+(state.sfilter===c.k?' on':'')+'" onclick="setFilter(\''+c.k+'\')">'+c.short+' '+counts[c.k]+'</button>'}).join('')
+   +'</div>';
+  html+='<div class="search"><input id="q" placeholder="搜尋姓名或電話" value="'+esc(state.q)+'" oninput="state.q=this.value;renderStuList()"></div>';
+  html+='<div id="slist">'+stuListHTML(stuFilter())+'</div>';
+  return html;
+}
+function setFilter(k){state.sfilter=k;render(false)}
+function renderStuList(){document.getElementById('slist').innerHTML=stuListHTML(stuFilter())}
+function stuListHTML(list){
+  if(db.students.length===0)return '<div class="card empty"><div class="big">還沒有學生</div>按右上角「新增」加入第一位學生</div>';
+  if(list.length===0)return '<div class="card empty">找不到符合的學生</div>';
+  var order={private:0,studio:1,left:2};
+  list=list.slice().sort(function(a,b){return (order[a.cat||'private']||0)-(order[b.cat||'private']||0)});
+  var html='',last='';
+  list.forEach(function(s){
+    var cat=catOf(s.cat),c=calc(s.id),left=cat.k==='left';
+    var bp=left?'p-gray':(c.balance<0?'p-red':(c.balance<=db.settings.threshold?'p-amber':'p-green'));
+    var bt=left?'已上完':(c.balance<0?'超堂 '+c.over+' 堂':(c.balance===0?'0 堂':'剩 '+c.balance+' 堂'));
+    if(cat.k!==last){html+='<div class="ghead">'+cat.label+'</div>';last=cat.k}
+    html+='<div class="stu" onclick="go(\'student\',\''+s.id+'\')"><div class="av">'+esc((s.name||'?').slice(0,1))+'</div>'
+     +'<div class="info"><div class="nm">'+esc(s.name)+'</div><div class="sub">'+(s.wd!=null&&s.wd!==''?'逢'+WDS[s.wd]:'未設星期')+(s.time?' '+esc(s.time):'')+' · '+money(s.rate)+' / 堂</div></div>'
+     +'<div class="pills"><span class="pill '+bp+'">'+bt+'</span>'+(c.debt>0?'<span class="pill p-red">欠 '+money(c.debt)+'</span>':'')+'</div></div>';
+  });
+  return html;
+}
+/* ---- 學生詳情 ---- */
+function viewStudent(){
+  var s=db.students.filter(function(x){return x.id===state.sid})[0];
+  if(!s){state.view='students';return viewStudents()}
+  var c=calc(s.id);
+  var pk=db.packages.filter(function(p){return p.sid===s.id}).sort(byDateDesc);
+  var py=db.payments.filter(function(p){return p.sid===s.id}).sort(byDateDesc);
+  var ls=db.lessons.filter(function(l){return l.sid===s.id}).sort(byDateDesc);
+  var html='<button class="back" onclick="go(\'students\')">‹ 學生</button>';
+  html+='<div class="hd"><div><div class="eyebrow">'+catOf(s.cat).label+'</div><h1>'+esc(s.name)+'</h1></div><div class="side"><button class="btn sm line" onclick="openStudentSheet(\''+s.id+'\')">編輯</button></div></div>';
+  html+='<div class="card hero"><div class="hg"><div><div class="k">剩餘堂數</div><div class="big'+(c.balance<0?' red':'')+'">'+c.balance+'</div></div>'
+   +'<div><div class="k">未收欠費</div><div class="big'+(c.debt>0?' red':'')+'">'+money(c.debt)+'</div></div></div>'
+   +'<div class="hr"></div>'
+   +'<div class="meta">'+money(s.rate)+' / 堂 · 已購 '+c.purchased+' 堂 · 已扣 '+c.consumed+' 堂'+(c.over?' · 超堂 '+c.over+' 堂（約 '+money(c.overAmt)+'）':'')+(c.credit?' · 預存 '+money(c.credit):'')+'</div>'
+   +'<div class="meta">'+(s.wd!=null&&s.wd!==''?'逢'+WDS[s.wd]+(s.time?' '+esc(s.time):''):'未設定上堂星期')+'</div>'
+   +((s.phone||s.note)?'<div class="meta">'+[s.phone?'電話 '+esc(s.phone):'',s.note?esc(s.note):''].filter(Boolean).join(' · ')+'</div>':'')
+   +'</div>';
+  html+='<div class="quick3"><button class="btn primary" onclick="openLessonSheet(\''+s.id+'\')">記一堂</button><button class="btn line" onclick="openPkgSheet(\''+s.id+'\')">買課時包</button><button class="btn line" onclick="openPaySheet(\''+s.id+'\')">收款</button></div>';
+
+  /* 收款按時間先後分配到課時包，避免逐個課時包顯示的未付金額與總欠費不一致 */
+  var owed={},pool=c.paid;
+  pk.slice().sort(function(a,b){return (a.date||'').localeCompare(b.date||'')}).forEach(function(p){
+    var amt=+p.amount||0,use=Math.min(pool,amt);pool-=use;owed[p.id]=amt-use;
+  });
+  html+='<div class="sec"><h2>課時包</h2></div>';
+  if(pk.length===0)html+='<div class="card"><div class="hint" style="margin:0">還沒有課時包。按「買課時包」記錄家長買了多少堂。</div></div>';
+  else html+='<div class="card" style="padding-top:4px;padding-bottom:4px">'+pk.map(function(p){
+    var owe=owed[p.id]||0;
+    return '<div class="rec"><div class="dt"><b>'+shortD(p.date)+'</b>'+(p.date||'').slice(0,4)+'</div><div class="body"><div class="t1">'+p.lessons+' 堂 <span class="pill p-gray">'+money(p.amount)+'</span>'+(owe>0?'<span class="pill p-red">未付 '+money(owe)+'</span>':'<span class="pill p-green">已付清</span>')+'</div>'+(p.note?'<div class="t2">'+esc(p.note)+'</div>':'')+'</div><button class="x" onclick="del(\'packages\',\''+p.id+'\')">刪除</button></div>';
+  }).join('')+'</div>';
+
+  html+='<div class="sec"><h2>收款紀錄</h2></div>';
+  if(py.length===0)html+='<div class="card"><div class="hint" style="margin:0">還沒有收款紀錄。</div></div>';
+  else html+='<div class="card" style="padding-top:4px;padding-bottom:4px">'+py.map(function(p){
+    return '<div class="rec"><div class="dt"><b>'+shortD(p.date)+'</b>'+(p.date||'').slice(0,4)+'</div><div class="body"><div class="t1">'+(p.method?'<span class="pill p-gray">'+esc(p.method)+'</span>':'收款')+'</div>'+(p.note?'<div class="t2">'+esc(p.note)+'</div>':'')+'</div><div class="amt in">+'+money(p.amount)+'</div><button class="x" onclick="del(\'payments\',\''+p.id+'\')">刪除</button></div>';
+  }).join('')+'</div>';
+
+  html+='<div class="sec"><h2>上課紀錄</h2><div class="seg"><button class="'+(state.calMode!=='list'?'on':'')+'" onclick="state.calMode=\'cal\';render(false)">日曆</button><button class="'+(state.calMode==='list'?'on':'')+'" onclick="state.calMode=\'list\';render(false)">列表</button></div></div>';
+  if(state.calMode==='list'){
+    if(ls.length===0)html+='<div class="card"><div class="hint" style="margin:0">還沒有上課紀錄。</div></div>';
+    else html+='<div class="card" style="padding-top:4px;padding-bottom:4px">'+ls.map(function(l){
+      var st=stOf(l.status);
+      return '<div class="rec"><div class="dt"><b>'+shortD(l.date)+'</b>星期'+wdOf(l.date)+(l.time?' '+esc(l.time):'')+'</div><div class="body"><div class="t1"><span class="pill '+st.cls+'">'+st.label+'</span>'+(l.deduct?'<span class="pill p-green">扣 1 堂</span>':'<span class="pill p-gray">不扣堂</span>')+'</div>'+(l.note?'<div class="t2">'+esc(l.note)+'</div>':'')+'</div><button class="x" onclick="del(\'lessons\',\''+l.id+'\')">刪除</button></div>';
+    }).join('')+'</div>';
+  }else{
+    html+=calendarHTML(s,c,ls);
+  }
+
+  html+='<div class="sec"><h2>其他</h2></div><div class="card"><button class="btn danger" style="width:100%" onclick="delStudent(\''+s.id+'\')">刪除這位學生</button><div class="hint">會一併刪除他的課時包、收款與上課紀錄，無法復原。</div></div>';
+  return html;
+}
+
+/* ---- 日曆 ---- */
+function calMove(n){
+  var ym=state.calYM||today().slice(0,7);
+  var y=+ym.slice(0,4),m=+ym.slice(5,7)+n;
+  if(m<1){m=12;y--}if(m>12){m=1;y++}
+  state.calYM=y+'-'+pad(m);state.calDay=null;render(false);
+}
+function pickDay(ds){state.calDay=(state.calDay===ds?null:ds);render(false)}
+function calendarHTML(s,c,ls){
+  var ym=state.calYM||today().slice(0,7);
+  var y=+ym.slice(0,4),m=+ym.slice(5,7);
+  var lead=(new Date(y,m-1,1).getDay()+6)%7;
+  var dim=new Date(y,m,0).getDate();
+  var monthLs=ls.filter(function(l){return (l.date||'').slice(0,7)===ym});
+  var byDay={};
+  monthLs.forEach(function(l){var d=+l.date.slice(8,10);(byDay[d]=byDay[d]||[]).push(l)});
+  var t=today();
+  var h='<div class="card">';
+  h+='<div class="calhd"><button onclick="calMove(-1)" aria-label="上個月">‹</button><div class="m">'+y+'年'+m+'月</div><button onclick="calMove(1)" aria-label="下個月">›</button></div>';
+  h+='<div class="calwk"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div><div class="cal">';
+  for(var i=0;i<lead;i++)h+='<div class="c blank"></div>';
+  for(var d=1;d<=dim;d++){
+    var ds=ym+'-'+pad(d),recs=byDay[d]||[];
+    var att=recs.some(function(l){return l.deduct});
+    var leave=recs.length>0&&!att;
+    var cls='c'+(att?' att':'')+(leave?' leave':'')+(ds===t?' today':'')+(state.calDay===ds?' sel':'');
+    h+='<div class="'+cls+'" onclick="pickDay(\''+ds+'\')">'+(att?'<span class="ck">✓</span>':'')+d+'</div>';
+  }
+  var tail=(lead+dim)%7;if(tail)for(var k=tail;k<7;k++)h+='<div class="c blank"></div>';
+  h+='</div>';
+  h+='<div class="legend"><span><i style="background:#6B3FA0"></i>已上課</span><span><i style="background:#F8E8C8"></i>請假／取消</span><span><i style="background:#2B2620"></i>今天</span></div>';
+  if(state.calDay&&state.calDay.slice(0,7)===ym){
+    var dr=byDay[+state.calDay.slice(8,10)]||[];
+    h+='<div class="daybox"><b>'+(+state.calDay.slice(5,7))+'月'+(+state.calDay.slice(8,10))+'日 星期'+wdOf(state.calDay)+'</b>';
+    if(dr.length===0)h+='<div class="hint" style="margin:2px 0 0">當日沒有紀錄</div>';
+    else dr.forEach(function(l){
+      var st=stOf(l.status);
+      h+='<div>'+st.label+' · '+(l.deduct?'扣 1 堂':'不扣堂')+(l.time?' · '+esc(l.time):'')+(l.note?' · '+esc(l.note):'')+'</div>';
+    });
+    h+='</div>';
+  }else{
+    h+='<div class="hint">點一下日期，可以看當日紀錄</div>';
+  }
+  /* 上課進度 */
+  var ymAtt=monthLs.filter(function(l){return l.deduct}).length;
+  var ymLeave=monthLs.filter(function(l){return l.status==='rescheduled'||l.status==='postponed'||l.status==='teacher'}).length;
+  var ymLate=monthLs.filter(function(l){return l.status==='late'}).length;
+  h+='<div class="sec" style="margin:18px 0 4px"><h2>上課進度 · '+(+ym.slice(5,7))+'月</h2></div>';
+  h+='<div class="pstats">已上課時：<b>'+ymAtt+'</b> 節<br>請假順延：<b>'+ymLeave+'</b> 次<br>臨時取消：<b>'+ymLate+'</b> 次</div>';
+  var pct=c.purchased>0?Math.max(0,Math.min(100,Math.round(c.consumed/c.purchased*100))):0;
+  h+='<div class="sec" style="margin:18px 0 6px"><h2>上課進度 · 全部</h2></div>';
+  h+='<div class="prow"><div class="prog"><i style="width:'+pct+'%"></i></div><div class="pc">'+pct+'%</div></div>';
+  h+='<div class="pstats">總共課時：<b>'+c.purchased+'</b> 節<br>已上課時：<b>'+c.consumed+'</b> 節<br>剩餘堂數：<b>'+c.balance+'</b> 節</div>';
+  h+='</div>';
+  return h;
+}
+
+/* ---- 紀錄 ---- */
+function viewRecords(){
+  var months=[],seen={};
+  db.lessons.forEach(function(l){var m=(l.date||'').slice(0,7);if(m&&!seen[m]){seen[m]=1;months.push(m)}});
+  months.sort().reverse();
+  var ls=db.lessons.slice().sort(byDateDesc);
+  if(state.rm!=='all')ls=ls.filter(function(l){return (l.date||'').slice(0,7)===state.rm});
+  if(state.rs!=='all')ls=ls.filter(function(l){return l.sid===state.rs});
+  var html='<div class="hd"><div><div class="eyebrow">共 '+ls.length+' 筆</div><h1>紀錄</h1></div><div class="side"><button class="btn sm primary" onclick="openLessonSheet()">＋ 記一堂</button></div></div>';
+  html+='<div class="selrow"><select onchange="state.rm=this.value;render()"><option value="all">全部月份</option>'+months.map(function(m){return '<option value="'+m+'"'+(state.rm===m?' selected':'')+'>'+m.replace('-','年')+'月</option>'}).join('')+'</select>';
+  html+='<select onchange="state.rs=this.value;render()"><option value="all">全部學生</option>'+db.students.map(function(s){return '<option value="'+s.id+'"'+(state.rs===s.id?' selected':'')+'>'+esc(s.name)+'</option>'}).join('')+'</select></div>';
+  if(ls.length===0)html+='<div class="card empty"><div class="big">沒有紀錄</div>這個範圍內還沒有上課紀錄</div>';
+  else html+='<div class="card" style="padding-top:4px;padding-bottom:4px">'+ls.map(lessonRow).join('')+'</div>';
+  return html;
+}
+
+/* ---- 設定 ---- */
+function viewSettings(){
+  var html='<div class="hd"><div><div class="eyebrow">琴室記課 · '+APP_VER+'</div><h1>設定</h1></div></div>';
+  html+='<div class="card"><label class="f">低堂數提醒（剩餘堂數 ≤ 此數會提醒續費）</label><input type="number" min="0" inputmode="numeric" value="'+db.settings.threshold+'" onchange="db.settings.threshold=Math.max(0,parseInt(this.value)||0);save();render();toast(\'已儲存\')">'
+   +'<label class="f">貨幣符號</label><input value="'+esc(db.settings.cur)+'" onchange="db.settings.cur=this.value||\'$\';save();render()">'
+   +'<div class="hint">目前有 '+db.students.length+' 位學生、'+db.lessons.length+' 筆上課紀錄、'+db.packages.length+' 個課時包、'+db.payments.length+' 筆收款。</div></div>';
+
+  html+='<div class="sec"><h2>備份與匯出</h2></div><div class="card"><div class="hint" style="margin:0 0 4px">資料只存在這部裝置的瀏覽器內。換手機、清除瀏覽資料或改用其他瀏覽器前，請先匯出備份檔。</div>'
+   +'<div class="stack"><button class="btn primary" onclick="exportJSON()">匯出備份檔（JSON）</button>'
+   +'<button class="btn line" onclick="document.getElementById(\'imp\').click()">從備份檔還原</button>'
+   +'<button class="btn line" onclick="exportCSV()">匯出上課紀錄（CSV）</button>'
+   +'<input id="imp" type="file" accept=".json,application/json" style="display:none" onchange="importJSON(this)"></div></div>';
+
+  html+='<div class="sec"><h2>資料</h2></div><div class="card"><div class="stack" style="margin-top:0">'
+   +'<button class="btn line" onclick="loadDemo()">載入示範資料</button>'
+   +'<button class="btn danger" onclick="clearAll()">清空所有資料</button></div>'
+   +'<div class="hint">示範資料會覆蓋現有資料，僅供試用。</div></div>';
+
+  html+='<div class="sec"><h2>怎樣記帳</h2></div><div class="card"><div class="hint" style="margin:0">'
+   +'<b>首頁兩個數字</b>：本月收款（現金制）＝這個月實際收到的錢，包含預收；本月已實現收入＝這個月真正上了的堂數 × 對應課時包的平均單價，收了錢但未上課不計。<br><br>'
+   +'<b>學生類別</b>：私人／琴行／已上完。已上完的學生不再出現在「今日課程」和續費提醒，但未清的欠費仍會顯示。<br><br>'
+   +'<b>買課時包</b>：家長買 8 堂 → 記一個課時包（8 堂、金額），已收金額可填實際收到的錢，未收部分自動變欠費。<br><br>'
+   +'<b>記一堂</b>：出席扣 1 堂；請假改期／順延／老師請假不扣堂；臨時取消預設不扣堂，可自行勾選扣堂（連續兩次會自動提醒）。<br><br>'
+   +'<b>收款</b>：收到錢就記一筆，會自動扣減欠費。<br><br>'
+   +'<b>超堂</b>：堂數用完仍上課，剩餘堂數會變負數，並按單價計入欠費。</div></div>';
+  return html;
+}
+
+/* ============ 操作 ============ */
+function del(kind,id){
+  if(!confirm('確定刪除這筆紀錄？'))return;
+  db[kind]=db[kind].filter(function(x){return x.id!==id});
+  if(kind==='packages')db.payments=db.payments.filter(function(p){return p.pkg!==id});
+  save();render(false);toast('已刪除');
+}
+function delStudent(id){
+  var s=db.students.filter(function(x){return x.id===id})[0];
+  if(!confirm('確定刪除「'+(s?s.name:'')+'」及其所有紀錄？'))return;
+  db.students=db.students.filter(function(x){return x.id!==id});
+  ['packages','payments','lessons'].forEach(function(k){db[k]=db[k].filter(function(x){return x.sid!==id})});
+  save();state.view='students';state.sid=null;render();toast('已刪除學生');
+}
+
+/* ============ 彈出表單 ============ */
+function sheet(html){
+  var el=document.getElementById('sheet');
+  el.innerHTML='<div class="sheet-bg" onclick="if(event.target===this)closeSheet()"><div class="sheet">'+html+'</div></div>';
+  requestAnimationFrame(function(){var b=el.querySelector('.sheet-bg');if(b)b.classList.add('on')});
+}
+function closeSheet(){document.getElementById('sheet').innerHTML=''}
+function stuOptions(sid){
+  return db.students.map(function(s){return '<option value="'+s.id+'"'+(s.id===sid?' selected':'')+'>'+esc(s.name)+'</option>'}).join('');
+}
+function toast(msg){
+  var t=document.getElementById('toast');t.textContent=msg;t.classList.add('on');
+  clearTimeout(t._tm);t._tm=setTimeout(function(){t.classList.remove('on')},2200);
+}
+
+/* 記一堂 */
+function openLessonSheet(sid,preStatus){
+  if(db.students.length===0){toast('請先新增學生');openStudentSheet();return}
+  sid=sid||state.sid||db.students[0].id;
+  var html='<h3>記一堂</h3><div class="sub">選擇學生、日期與請假情況</div>'
+   +'<label class="f">學生</label><select id="f_sid" onchange="lessonHint()">'+stuOptions(sid)+'</select>'
+   +'<div class="row2"><div><label class="f">日期</label><input type="date" id="f_date" value="'+today()+'"></div><div><label class="f">時間（選填）</label><input type="time" id="f_time"></div></div>'
+   +'<label class="f">狀態</label><div class="chips" id="f_status">'
+   +STATUS.map(function(st,i){return '<button type="button" class="chip'+(i===0?' on':'')+'" data-k="'+st.k+'" onclick="pickStatus(this)">'+st.label+'</button>'}).join('')+'</div>'
+   +'<div class="hint" id="f_hint">'+STATUS[0].hint+'</div>'
+   +'<label class="check"><input type="checkbox" id="f_deduct" checked> 扣 1 堂</label>'
+   +'<label class="f">備註（選填）</label><input id="f_note" placeholder="例如：改到週六 10:00 補上">'
+   +'<div class="hint" id="f_bal"></div>'
+   +'<div class="sheet-actions"><button class="btn" onclick="closeSheet()">取消</button><button class="btn primary" onclick="saveLesson()">儲存</button></div>';
+  sheet(html);
+  if(preStatus){var pc=document.querySelector('#f_status .chip[data-k="'+preStatus+'"]');if(pc)pickStatus(pc)}
+  lessonHint();
+}
+function lessonHint(){
+  var sid=document.getElementById('f_sid').value;var c=calc(sid);
+  document.getElementById('f_bal').textContent='目前剩餘 '+c.balance+' 堂'+(c.debt>0?'，欠費 '+money(c.debt):'');
+}
+function pickStatus(el){
+  var wrap=el.parentNode;
+  Array.prototype.forEach.call(wrap.querySelectorAll('.chip'),function(c){c.classList.remove('on')});
+  el.classList.add('on');
+  var st=stOf(el.dataset.k);
+  document.getElementById('f_deduct').checked=st.deduct;
+  document.getElementById('f_hint').textContent=st.hint;
+}
+function saveLesson(){
+  var sid=document.getElementById('f_sid').value;
+  var date=document.getElementById('f_date').value;
+  var on=document.querySelector('#f_status .chip.on');
+  if(!sid){toast('請選擇學生');return}
+  if(!date){toast('請選擇日期');return}
+  var rec={id:uid(),sid:sid,date:date,time:document.getElementById('f_time').value||'',status:on?on.dataset.k:'attended',deduct:document.getElementById('f_deduct').checked,note:document.getElementById('f_note').value.trim()};
+  db.lessons.push(rec);save();
+  var c=calc(sid);
+  closeSheet();
+  if(state.view==='student')render(false);else render(false);
+  if(c.balance<0)toast('已記錄 · 已超堂 '+c.over+' 堂，欠費 '+money(c.debt));
+  else toast('已記錄 · 剩餘 '+c.balance+' 堂');
+}
+
+/* 買課時包 */
+function openPkgSheet(sid){
+  if(db.students.length===0){toast('請先新增學生');openStudentSheet();return}
+  sid=sid||state.sid||db.students[0].id;
+  var html='<h3>買課時包</h3><div class="sub">記錄家長購買的堂數與金額</div>'
+   +'<label class="f">學生</label><select id="f_sid" onchange="pkgSync()">'+stuOptions(sid)+'</select>'
+   +'<div class="row2"><div><label class="f">購買日期</label><input type="date" id="f_date" value="'+today()+'"></div>'
+   +'<div><label class="f">堂數</label><input type="number" id="f_lessons" inputmode="numeric" min="1" value="4" oninput="pkgSync()"></div></div>'
+   +'<div class="chips">'+[4,8,10,12].map(function(n){return '<button type="button" class="chip" onclick="setLessons('+n+')">'+n+' 堂</button>'}).join('')+'</div>'
+   +'<div class="row2"><div><label class="f">總金額</label><input type="number" id="f_amount" inputmode="decimal" oninput="amountTouched()"></div>'
+   +'<div><label class="f">實收金額</label><input type="number" id="f_paid" inputmode="decimal" oninput="this.dataset.t=1"></div></div>'
+   +'<label class="f">付款方式</label><div class="chips" id="f_method">'+['現金','轉數快','PayNow','銀行轉帳','其他'].map(function(m,i){return '<button type="button" class="chip'+(i===0?' on':'')+'" onclick="pickOne(this)">'+m+'</button>'}).join('')+'</div>'
+   +'<label class="f">備註（選填）</label><input id="f_note" placeholder="例如：10 堂送 1 堂">'
+   +'<div class="hint" id="f_tip"></div>'
+   +'<div class="sheet-actions"><button class="btn" onclick="closeSheet()">取消</button><button class="btn primary" onclick="savePkg()">儲存</button></div>';
+  sheet(html);
+  pkgSync();
+}
+function pickOne(el){
+  Array.prototype.forEach.call(el.parentNode.querySelectorAll('.chip'),function(c){c.classList.remove('on')});
+  el.classList.add('on');
+}
+function setLessons(n){document.getElementById('f_lessons').value=n;document.getElementById('f_amount').dataset.t='';document.getElementById('f_paid').dataset.t='';pkgSync()}
+function amountTouched(){document.getElementById('f_amount').dataset.t='1';document.getElementById('f_paid').dataset.t='';pkgSync()}
+function pkgSync(){
+  var s=db.students.filter(function(x){return x.id===document.getElementById('f_sid').value})[0]||{rate:0};
+  var n=+document.getElementById('f_lessons').value||0;
+  var amt=document.getElementById('f_amount'),paid=document.getElementById('f_paid');
+  if(!amt.dataset.t)amt.value=n*(+s.rate||0);
+  if(!paid.dataset.t)paid.value=amt.value;
+  var a=+amt.value||0,p=+paid.value||0;
+  document.getElementById('f_tip').textContent='單價 '+money(s.rate)+' / 堂，'+n+' 堂共 '+money(a)+(p<a?'，未收 '+money(a-p)+' 會計入欠費':'');
+}
+function savePkg(){
+  var sid=document.getElementById('f_sid').value;
+  var date=document.getElementById('f_date').value;
+  var lessons=parseInt(document.getElementById('f_lessons').value)||0;
+  var amount=+document.getElementById('f_amount').value||0;
+  var paid=+document.getElementById('f_paid').value||0;
+  if(!sid){toast('請選擇學生');return}
+  if(lessons<=0){toast('堂數要填 1 或以上');return}
+  var pid=uid();
+  db.packages.push({id:pid,sid:sid,date:date||today(),lessons:lessons,amount:amount,note:document.getElementById('f_note').value.trim()});
+  if(paid>0){
+    var mb=document.querySelector('#f_method .chip.on');
+    db.payments.push({id:uid(),sid:sid,date:date||today(),amount:paid,method:mb?mb.textContent:'',note:'購買 '+lessons+' 堂課時包',pkg:pid});
+  }
+  save();closeSheet();render(false);
+  var c=calc(sid);
+  toast(c.debt>0?'已記錄 · 尚欠 '+money(c.debt):'已記錄 · 剩餘 '+c.balance+' 堂');
+}
+
+/* 收款 */
+function openPaySheet(sid){
+  if(db.students.length===0){toast('請先新增學生');openStudentSheet();return}
+  sid=sid||state.sid||db.students[0].id;
+  var c=calc(sid);
+  var html='<h3>收款</h3><div class="sub">收到學費就記一筆，自動扣減欠費</div>'
+   +'<label class="f">學生</label><select id="f_sid" onchange="payHint()">'+stuOptions(sid)+'</select>'
+   +'<div class="row2"><div><label class="f">日期</label><input type="date" id="f_date" value="'+today()+'"></div>'
+   +'<div><label class="f">金額</label><input type="number" id="f_amount" inputmode="decimal" value="'+(c.debt>0?c.debt:'')+'"></div></div>'
+   +'<label class="f">付款方式</label><div class="chips" id="f_method">'+['現金','轉數快','PayNow','銀行轉帳','其他'].map(function(m,i){return '<button type="button" class="chip'+(i===0?' on':'')+'" onclick="pickOne(this)">'+m+'</button>'}).join('')+'</div>'
+   +'<label class="f">備註（選填）</label><input id="f_note" placeholder="例如：補回 11 月學費">'
+   +'<div class="hint" id="f_tip"></div>'
+   +'<div class="sheet-actions"><button class="btn" onclick="closeSheet()">取消</button><button class="btn primary" onclick="savePay()">儲存</button></div>';
+  sheet(html);
+  payHint();
+}
+function payHint(){
+  var c=calc(document.getElementById('f_sid').value);
+  document.getElementById('f_tip').textContent=c.debt>0?'目前欠費 '+money(c.debt)+'，已預填。':'目前沒有欠費。';
+}
+function savePay(){
+  var sid=document.getElementById('f_sid').value;
+  var amount=+document.getElementById('f_amount').value||0;
+  if(!sid){toast('請選擇學生');return}
+  if(amount<=0){toast('請填收款金額');return}
+  var mb=document.querySelector('#f_method .chip.on');
+  db.payments.push({id:uid(),sid:sid,date:document.getElementById('f_date').value||today(),amount:amount,method:mb?mb.textContent:'',note:document.getElementById('f_note').value.trim()});
+  save();closeSheet();render(false);
+  var c=calc(sid);
+  toast(c.debt>0?'已收款 · 尚欠 '+money(c.debt):'已收款 · 已結清');
+}
+
+/* 新增／編輯學生 */
+function openStudentSheet(sid){
+  var s=sid?db.students.filter(function(x){return x.id===sid})[0]:null;
+  var html='<h3>'+(s?'編輯學生':'新增學生')+'</h3><div class="sub">'+(s?'':'只需要姓名，其他可以之後再補')+'</div>'
+   +'<label class="f">姓名</label><input id="f_name" value="'+(s?esc(s.name):'')+'" placeholder="例如：陳詠詩">'
+   +'<label class="f">類別</label><div class="chips" id="f_cat">'+CATS.map(function(c){return '<button type="button" class="chip'+(((s&&s.cat)||'private')===c.k?' on':'')+'" data-k="'+c.k+'" onclick="pickOne(this)">'+c.label+'</button>'}).join('')+'</div>'
+   +'<div class="row2"><div><label class="f">星期幾上堂</label><select id="f_wd"><option value="">未設定</option>'+WDS.map(function(w,i){return '<option value="'+i+'"'+(s&&s.wd!=null&&+s.wd===i?' selected':'')+'>'+w+'</option>'}).join('')+'</select></div>'
+   +'<div><label class="f">上堂時間（選填）</label><input type="time" id="f_time" value="'+(s&&s.time?esc(s.time):'')+'"></div></div>'
+   +'<div class="row2"><div><label class="f">每堂單價</label><input type="number" id="f_rate" inputmode="decimal" value="'+(s?s.rate:'')+'" placeholder="320"></div>'
+   +'<div><label class="f">電話（選填）</label><input type="tel" id="f_phone" value="'+(s?esc(s.phone||''):'')+'"></div></div>'
+   +'<label class="f">備註（選填）</label><input id="f_note" value="'+(s?esc(s.note||''):'')+'" placeholder="例如：逢週六 10:00、家長姓名">'
+   +'<div class="sheet-actions"><button class="btn" onclick="closeSheet()">取消</button><button class="btn primary" onclick="saveStudent(\''+(s?s.id:'')+'\')">儲存</button></div>';
+  sheet(html);
+}
+function saveStudent(sid){
+  var name=document.getElementById('f_name').value.trim();
+  if(!name){toast('請填姓名');return}
+  var catEl=document.querySelector('#f_cat .chip.on');
+  var wdv=document.getElementById('f_wd').value;
+  if(wdv===''){toast('請選擇星期幾上堂');return}
+  var data={name:name,rate:+document.getElementById('f_rate').value||0,phone:document.getElementById('f_phone').value.trim(),note:document.getElementById('f_note').value.trim(),cat:catEl?catEl.dataset.k:'private',wd:wdv===''?null:+wdv,time:document.getElementById('f_time').value||''};
+  if(sid){
+    var s=db.students.filter(function(x){return x.id===sid})[0];
+    if(s)Object.assign(s,data);
+  }else{
+    var ns=Object.assign({id:uid()},data);
+    db.students.push(ns);state.sid=ns.id;
+  }
+  save();closeSheet();
+  if(state.view==='students'||state.view==='student')render(false);else render(false);
+  toast('已儲存');
+}
+
+/* ============ 備份 ============ */
+function download(name,text,type){
+  var t=type||'text/plain;charset=utf-8',url;
+  try{url=URL.createObjectURL(new Blob([text],{type:t}))}
+  catch(e){url='data:'+t+','+encodeURIComponent(text)}
+  var a=document.createElement('a');a.href=url;a.download=name;
+  document.body.appendChild(a);a.click();
+  setTimeout(function(){try{URL.revokeObjectURL(url)}catch(e){}a.remove()},800);
+}
+function exportJSON(){
+  download('琴室記課備份-'+today()+'.json',JSON.stringify(db,null,2),'application/json');
+  toast('已匯出備份檔');
+}
+function exportCSV(){
+  var rows=[['日期','時間','學生','狀態','扣堂','備註']];
+  db.lessons.slice().sort(byDateDesc).forEach(function(l){
+    rows.push([l.date,l.time||'',stuName(l.sid),stOf(l.status).label,l.deduct?'是':'否',(l.note||'').replace(/[\r\n,]+/g,' ')]);
+  });
+  var csv='\ufeff'+rows.map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"'}).join(',')}).join('\r\n');
+  download('上課紀錄-'+today()+'.csv',csv,'text/csv;charset=utf-8');
+  toast('已匯出 CSV');
+}
+function importJSON(input){
+  var f=input.files&&input.files[0];if(!f)return;
+  var fr=new FileReader();
+  fr.onload=function(){
+    try{
+      var d=JSON.parse(fr.result);
+      if(!d||!Array.isArray(d.students))throw new Error('bad');
+      if(!confirm('還原備份會覆蓋目前所有資料，確定繼續？')){input.value='';return}
+      db={students:d.students||[],packages:d.packages||[],payments:d.payments||[],lessons:d.lessons||[],settings:Object.assign({threshold:2,cur:'$'},d.settings||{})};
+      save();render();toast('已還原備份');
+    }catch(e){toast('檔案格式不正確，未能還原')}
+    input.value='';
+  };
+  fr.readAsText(f);
+}
+function clearAll(){
+  if(!confirm('確定清空所有學生、課時包、收款與上課紀錄？'))return;
+  if(!confirm('最後確認：清空後無法復原，建議先匯出備份。'))return;
+  db=JSON.parse(JSON.stringify(DEF));save();state={view:'home',sid:null,q:'',rm:'all',rs:'all',sfilter:'all',calYM:null,calDay:null,calMode:'cal'};render();toast('已清空');
+}
+
+/* ============ 示範資料 ============ */
+function loadDemo(){
+  if(db.students.length>0&&!confirm('載入示範資料會覆蓋目前所有資料，確定繼續？'))return;
+  var s1=uid(),s2=uid(),s3=uid(),s4=uid();
+  var d={students:[
+    {id:s1,name:'陳詠詩',rate:320,phone:'9123 4567',note:'家長：陳太',cat:'private',wd:6,time:'10:00'},
+    {id:s2,name:'林卓軒',rate:280,phone:'6234 5678',note:'',cat:'studio',wd:2,time:'17:30'},
+    {id:s3,name:'黃心悅',rate:350,phone:'',note:'',cat:'private',wd:0,time:'14:00'},
+    {id:s4,name:'梁俊熙',rate:300,phone:'',note:'2026 年 11 月已上完 4 堂，暫停',cat:'left',wd:5,time:'16:00'}
+  ],packages:[],payments:[],lessons:[],settings:{threshold:2,cur:'$'}};
+  var p1=uid();d.packages.push({id:p1,sid:s1,date:dOff(-42),lessons:8,amount:2560,note:''});
+  d.payments.push({id:uid(),sid:s1,date:dOff(-42),amount:2560,method:'轉數快',note:'',pkg:p1});
+  [-40,-33,-26,-19,-12,-9].forEach(function(n){d.lessons.push({id:uid(),sid:s1,date:dOff(n),time:'10:00',status:'attended',deduct:true,note:''})});
+  d.lessons.push({id:uid(),sid:s1,date:dOff(-5),time:'10:00',status:'late',deduct:false,note:'臨時取消，未及改期'});
+  d.lessons.push({id:uid(),sid:s1,date:dOff(-1),time:'10:00',status:'late',deduct:false,note:'家長臨時有事'});
+
+  var p2=uid();d.packages.push({id:p2,sid:s2,date:dOff(-21),lessons:4,amount:1120,note:''});
+  d.payments.push({id:uid(),sid:s2,date:dOff(-21),amount:620,method:'現金',note:'首期，餘款月尾清',pkg:p2});
+  [-20,-13,-6].forEach(function(n){d.lessons.push({id:uid(),sid:s2,date:dOff(n),time:'17:30',status:'attended',deduct:true,note:''})});
+
+  var p3=uid();d.packages.push({id:p3,sid:s3,date:dOff(-70),lessons:8,amount:2800,note:''});
+  d.payments.push({id:uid(),sid:s3,date:dOff(-70),amount:2800,method:'銀行轉帳',note:'',pkg:p3});
+  [-68,-61,-54,-47,-40,-33,-26,-19].forEach(function(n){d.lessons.push({id:uid(),sid:s3,date:dOff(n),time:'14:00',status:'attended',deduct:true,note:''})});
+  d.lessons.push({id:uid(),sid:s3,date:dOff(-5),time:'14:00',status:'attended',deduct:true,note:'超堂，下次續費一併收'});
+
+  var p4=uid();d.packages.push({id:p4,sid:s4,date:dOff(-60),lessons:4,amount:1200,note:'已上完'});
+  d.payments.push({id:uid(),sid:s4,date:dOff(-60),amount:1200,method:'現金',note:'',pkg:p4});
+  [-60,-53,-46,-39].forEach(function(n){d.lessons.push({id:uid(),sid:s4,date:dOff(n),time:'16:00',status:'attended',deduct:true,note:''})});
+
+  db=d;save();state={view:'home',sid:null,q:'',rm:'all',rs:'all',sfilter:'all',calYM:null,calDay:null,calMode:'cal'};render();toast('已載入示範資料');
+}
+
+/* ============ 啟動 ============ */
+render();
+</script>
+</body>
+</html>
