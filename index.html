@@ -206,6 +206,10 @@ select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.o
 .splitlg{display:flex;gap:16px;font-size:11.5px;color:var(--muted);margin-top:8px}
 .splitlg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px}
 .btn[disabled]{opacity:.4}
+
+.mrow{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.mrow:last-child{border-bottom:0}
+.mrow span{color:var(--muted)}
 </style>
 </head>
 <body>
@@ -215,7 +219,7 @@ select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.o
 <div id="toast"></div>
 <script>
 /* ============ 資料層 ============ */
-var APP_VER='v3';
+var APP_VER='v4';
 var KEY='piano_ledger_v1';
 var DEF={students:[],packages:[],payments:[],lessons:[],settings:{threshold:2,cur:'$'}};
 var db=null;
@@ -324,6 +328,7 @@ function render(top){
   else if(state.view==='records')app.innerHTML=viewRecords();
   else if(state.view==='income')app.innerHTML=viewIncome();
   else if(state.view==='studio')app.innerHTML=viewStudio();
+  else if(state.view==='payments')app.innerHTML=viewPayments();
   else app.innerHTML=viewSettings();
   renderNav();
   if(top!==false){try{window.scrollTo(0,0)}catch(e){}}
@@ -338,7 +343,7 @@ var NAV=[
  {k:'settings',label:'設定',icon:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'}
 ];
 function renderNav(){
-  var cur=state.view==='student'?'students':(state.view==='income'?'home':(state.view==='studio'?'students':state.view));
+  var cur=state.view==='student'?'students':((state.view==='income'||state.view==='payments')?'home':(state.view==='studio'?'students':state.view));
   document.getElementById('nav').innerHTML=NAV.map(function(n){
     return '<button class="'+(n.k===cur?'on':'')+'" onclick="go(\''+n.k+'\')"><svg viewBox="0 0 24 24">'+n.icon+'</svg>'+n.label+'</button>';
   }).join('');
@@ -358,7 +363,6 @@ function viewHome(){
     if(c.debt>0){
       debtTotal+=c.debt;debtN++;
       if(cat==='studio'){studioDebt+=c.debt;studioN++}
-      else alerts.push({d:'d-red',act:act,txt:'<b>'+esc(s.name)+'</b> 尚欠 '+money(c.debt)+(active?'':'（已離開）'),p:'欠費'});
     }
     if(!active)return;
     var st=lateStreak(s.id);
@@ -367,12 +371,10 @@ function viewHome(){
     if(c.balance<0){overN++;alerts.push({d:'d-red',act:act,txt:'<b>'+esc(s.name)+'</b> 超堂 '+c.over+' 堂（約 '+money(c.overAmt)+'）',p:'超堂'})}
     else if(c.balance<=db.settings.threshold){lowN++;alerts.push({d:'d-amber',act:act,txt:'<b>'+esc(s.name)+'</b> '+(c.balance===0?'堂數已用完':'剩 '+c.balance+' 堂')+'，記得提醒續費',p:'堂數'})}
   });
-  if(studioDebt>0)alerts.push({d:'d-violet',act:"go('studio')",txt:'<b>琴行</b> '+studioN+' 位學生待結，共 '+money(studioDebt)+'（月底一筆結清）',p:'結算'});
-  var recent=db.lessons.slice().sort(byDateDesc).slice(0,6);
 
   var html='<div class="hd"><div><div class="eyebrow">'+now.getFullYear()+'年'+(now.getMonth()+1)+'月'+now.getDate()+'日 · 星期'+'日一二三四五六'[now.getDay()]+'</div><h1>今日琴室</h1></div></div>';
   html+='<div class="grid2">'
-   +'<div class="card stat"><div class="k">本月收款（現金制）</div><div class="v">'+money(inc)+'</div><div class="s">'+incN+' 筆收款 · 收到即計</div></div>'
+   +'<div class="card stat link" onclick="go(\'payments\')"><div class="k">本月收款（現金制）</div><div class="v">'+money(inc)+'</div><div class="s">'+incN+' 筆收款 · 看明細 ›</div></div>'
    +'<div class="card stat link" onclick="go(\'income\')"><div class="k">本月已實現收入</div><div class="v">'+money(Math.round(real*100)/100)+'</div><div class="s">已上 '+lc+' 堂 · 看明細 ›</div></div>'
    +'<div class="card stat'+(debtTotal>0?' warn':'')+'"><div class="k">待收欠費</div><div class="v">'+money(debtTotal)+'</div><div class="s">'+(debtN?(studioDebt>0?'私人 '+money(debtTotal-studioDebt)+' · 琴行 '+money(studioDebt):debtN+' 位學生未清'):'全部結清')+'</div></div>'
    +'<div class="card stat'+(lowN+overN>0?' warn':'')+'"><div class="k">需要續費</div><div class="v">'+(lowN+overN)+'</div><div class="s">私人學生剩餘堂數不足</div></div>'
@@ -395,9 +397,6 @@ function viewHome(){
     }).join('')+'</div>';
   }
 
-  html+='<div class="sec"><h2>最近上課紀錄</h2><button class="link" onclick="go(\'records\')">全部</button></div>';
-  if(recent.length===0){html+='<div class="card"><div class="hint" style="margin:0">還沒有紀錄。按「記一堂」開始。</div></div>';}
-  else{html+='<div class="card" style="padding-top:4px;padding-bottom:4px">'+recent.map(lessonRow).join('')+'</div>';}
   return html;
 }
 
@@ -705,6 +704,40 @@ function viewIncome(){
   }
   var sd=studioDebtTotal();
   if(sd>0)html+='<div class="card" style="margin-top:14px;display:flex;justify-content:space-between;align-items:center;cursor:pointer" onclick="go(\'studio\')"><div><div style="font-size:12px;color:var(--muted)">琴行待結（月底一筆結清）</div><div style="font-weight:700;font-size:16px">'+money(sd)+'</div></div><span class="pill p-violet">去結算 ›</span></div>';
+  return html;
+}
+
+/* ---- 本月收款明細（現金制） ---- */
+function viewPayments(){
+  var ym=today().slice(0,7),y=+ym.slice(0,4),m=+ym.slice(5,7);
+  var list=db.payments.filter(function(p){return (p.date||'').slice(0,7)===ym}).sort(byDateDesc);
+  var total=0,studioAmt=0,studioN=0,privAmt=0,privN=0,byM={};
+  list.forEach(function(p){
+    var a=+p.amount||0;total+=a;
+    if(p.studio){studioAmt+=a;studioN++}else{privAmt+=a;privN++}
+    var k=p.method||'其他';byM[k]=(byM[k]||0)+a;
+  });
+  var html='<button class="back" onclick="go(\'home\')">‹ 首頁</button>';
+  html+='<div class="hd"><div><div class="eyebrow">'+y+'年'+m+'月 · '+list.length+' 筆</div><h1>本月收款（現金制）</h1></div></div>';
+  html+='<div class="card hero" style="text-align:center"><div class="k">本月實收</div><div class="big" style="font-size:34px">'+money(Math.round(total*100)/100)+'</div><div class="meta">收到就計 · 包括預收學費</div></div>';
+  html+='<div class="grid2" style="margin-top:12px">'
+   +'<div class="card stat"><div class="k">私人學生收款</div><div class="v">'+money(Math.round(privAmt*100)/100)+'</div><div class="s">'+privN+' 筆</div></div>'
+   +'<div class="card stat"><div class="k">琴行結算</div><div class="v">'+money(Math.round(studioAmt*100)/100)+'</div><div class="s">'+studioN+' 筆</div></div>'
+   +'</div>';
+  var keys=Object.keys(byM).sort(function(a,b){return byM[b]-byM[a]});
+  if(keys.length){
+    html+='<div class="card" style="margin-top:12px">'+keys.map(function(k){
+      return '<div class="mrow"><span>'+esc(k)+'</span><b>'+money(Math.round(byM[k]*100)/100)+'</b></div>';
+    }).join('')+'</div>';
+  }
+  html+='<div class="sec"><h2>收款紀錄</h2></div>';
+  if(!list.length){
+    html+='<div class="card empty"><div class="big">本月還沒有收款</div>按首頁「收款」記低收到的學費</div>';
+  }else{
+    html+='<div class="card" style="padding-top:4px;padding-bottom:4px">'+list.map(function(p){
+      return '<div class="rec" style="cursor:pointer" onclick="go(\'student\',\''+p.sid+'\')"><div class="dt"><b>'+shortD(p.date)+'</b>星期'+wdOf(p.date)+'</div><div class="body"><div class="t1">'+esc(stuName(p.sid))+(p.method?' <span class="pill p-gray">'+esc(p.method)+'</span>':'')+'</div>'+(p.note?'<div class="t2">'+esc(p.note)+'</div>':'')+'</div><div class="amt in">+'+money(p.amount)+'</div></div>';
+    }).join('')+'</div>';
+  }
   return html;
 }
 
